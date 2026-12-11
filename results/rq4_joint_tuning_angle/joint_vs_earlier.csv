@@ -1,0 +1,6 @@
+method,earlier,earlier_C,joint,joint_C
+PCA,"none, q=50",2.72,"none, q=50",2.72
+kernel PCA,"kernelrbf_sigma_factor3, q=50",2.68,"kernelrbf_sigma_factor3, q=50",2.68
+Laplacian eigenmaps,"n_neighbors20_weightinggaussian, q=5",5.23,"n_neighbors12_weightingbinary, q=3",5.72
+UMAP,"n_neighbors50, q=5",5.78,"n_neighbors200, q=5",5.48
+autoencoder,"acttanh_hidden256-128_q32_wd0, q=32",,"acttanh_hidden512-256_q64_wd0, q=64",7.81

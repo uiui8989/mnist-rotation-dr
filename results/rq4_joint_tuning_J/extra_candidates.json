@@ -1,0 +1,9 @@
+{
+ "le": {
+  "q": [50],
+  "configs": [
+   {"n_neighbors": 160, "weighting": "binary"},
+   {"n_neighbors": 160, "weighting": "gaussian"}
+  ]
+ }
+}

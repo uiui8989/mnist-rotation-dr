@@ -1,0 +1,35 @@
+{
+ "le": {
+  "q": [],
+  "configs": [
+   {
+    "n_neighbors": 6,
+    "weighting": "binary"
+   }
+  ]
+ },
+ "umap": {
+  "q": [],
+  "configs": [
+   {
+    "n_neighbors": 400
+   }
+  ]
+ },
+ "ae": {
+  "q": [
+   128
+  ],
+  "configs": [
+   {
+    "q": 128,
+    "act": "tanh",
+    "wd": 0.0,
+    "hidden": [
+     512,
+     256
+    ]
+   }
+  ]
+ }
+}

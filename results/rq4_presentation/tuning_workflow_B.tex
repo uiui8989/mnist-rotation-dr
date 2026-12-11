@@ -1,0 +1,100 @@
+% Workflow B: joint search over (q, h) on neighbourhood preservation J(q, h); grids initialised from the q = 2 study.
+% Build (from results/rq4_presentation/): pdflatex tuning_workflow_B.tex
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,fit,arrows.meta,calc,backgrounds}
+\pgfdeclarelayer{back0}\pgfsetlayers{back0,background,main}
+
+\definecolor{cinit}{HTML}{DCE8F5}
+\definecolor{cfit}{HTML}{FDF1D6}
+\definecolor{cJ}{HTML}{F1E4F1}
+\definecolor{csel}{HTML}{FBF6C8}
+\definecolor{ctest}{HTML}{ECECEC}
+
+\tikzset{
+  step/.style={draw=black!75, rounded corners=3pt, line width=0.6pt, align=center,
+               inner xsep=8pt, inner ysep=5pt, minimum width=#1},
+  step/.default=16.7cm,
+  arr/.style={-{Stealth[length=2.4mm]}, line width=0.7pt, black!75},
+  loop/.style={draw=black!55, dashed, rounded corners=5pt, line width=0.6pt},
+  lbl/.style={font=\itshape\footnotesize, text=black!70, anchor=north west, inner sep=2pt},
+}
+\newcommand{\T}[1]{{\bfseries #1}\\[3pt]}
+
+\newsavebox\pic
+\begin{document}
+\pdfhorigin=0pt \pdfvorigin=0pt
+\savebox\pic{\begin{tikzpicture}[node distance=4mm]
+
+% ---------------------------------------------------------------- 0 initialisation
+\node[step=18.1cm, fill=cinit, line width=1.1pt] (grid) {\T{0\quad Initialisation from the preliminary experiments at $q=2$, then a joint search}
+  the $q=2$ study (two-dimensional embeddings, tuned on $J$ with clean digits) gives the hyperparameter grids $\mathcal{H}$ and the 2-D optima $h^{(0)}$\\[2pt]
+  e.g.\ LE: $h^{(0)}=(\text{binary},\,k_{\mathrm{LE}}=12)$, \ $k_{\mathrm{LE}}\in\{12,20,40,80\}$;\quad kernel PCA: $h^{(0)}=(\text{RBF},\,c=10)$, \ $c\in\{1,3,10\}$\\[3pt]
+  joint search grid $\mathcal{G}=\mathcal{Q}\times\mathcal{H}\ni(q,h)$, \ $\mathcal{Q}$ = embedding dimensions
+  \quad (the same $\mathcal{G}$ as Workflow A)};
+
+% ---------------------------------------------------------------- 1 fit
+\node[step, fill=cfit, below=16mm of grid] (fit) {\T{1\quad Fit on the training block}
+  $T_s$: $n=2{,}000$ clean, upright digits
+  \;$\longrightarrow$\; $f^{(s)}_{q,h}\colon\mathbb{R}^{784}\to\mathbb{R}^{q}$,
+  \qquad reference cloud $Y_s=f^{(s)}_{q,h}(T_s)\subset\mathbb{R}^{q}$};
+
+% ---------------------------------------------------------------- 2 embed validation
+\node[step, fill=cJ, below=of fit] (emb) {\T{2\quad Embed the validation block as it is}
+  $V_s$: 2{,}000 clean, upright digits $\;\longrightarrow\;$ $f^{(s)}_{q,h}(x)$ for every $x\in V_s$
+  \qquad (no forms, no rotation, no noise)};
+
+% ---------------------------------------------------------------- 3 neighbourhood preservation
+\node[step, fill=cJ, below=of emb] (nx) {\T{3\quad Neighbourhood preservation of split $s$}
+  $N^{\mathrm{pix}}_K(x)$, $N^{\mathrm{emb}}_K(x)$: the $K$ nearest points of $T_s$ to $x$ in $\mathbb{R}^{784}$, resp.\ to $f^{(s)}_{q,h}(x)$ in $Y_s$\\[4pt]
+  $\displaystyle Q^{(s)}_{NX}(K)=\frac{1}{K\,|V_s|}\sum_{x\in V_s}\bigl|N^{\mathrm{pix}}_K(x)\cap N^{\mathrm{emb}}_K(x)\bigr|,
+  \qquad R^{(s)}_{NX}(K)=\frac{n\,Q^{(s)}_{NX}(K)-K}{n-K}$
+  \quad ($0$: random, $1$: perfect)\\[4pt]
+  $\displaystyle J_s(q,h)=\sum_{K=1}^{n-1}\frac{R^{(s)}_{NX}(K)}{K}\Bigg/\sum_{K=1}^{n-1}\frac{1}{K}$
+  \qquad (area under $R_{NX}$ with $K$ on a log scale; small $K$ weigh most)};
+
+\begin{scope}[on background layer]
+  \node[loop, fill=black!4, fit=(fit)(emb)(nx), inner xsep=7pt, inner ysep=6pt, yshift=5pt] (splits) {};
+\end{scope}
+\node[lbl, xshift=3pt, yshift=-1pt] at (splits.north west)
+  {for each split $s=0,\dots,4$ \ (disjoint $T_s$, $V_s$, $E_s$ of 2{,}000 digits each)};
+
+% ---------------------------------------------------------------- 4 criterion
+\node[step, fill=cJ, below=6mm of splits] (crit) {\T{4\quad Validation criterion}
+  $\displaystyle J(q,h)=\frac{1}{5}\sum_{s=0}^{4}J_s(q,h),
+  \qquad \mathrm{SE}(q,h)=\frac{\operatorname{sd}_s J_s(q,h)}{\sqrt{5}}$
+  \qquad ($0\le J\le 1$; higher is better)};
+
+\begin{pgfonlayer}{back0}
+  \node[loop, fill=black!1.5, fit=(splits)(crit), inner xsep=8pt, inner ysep=7pt, yshift=5pt] (pairs) {};
+\end{pgfonlayer}
+\node[lbl, xshift=3pt, yshift=-1pt] at (pairs.north west) {for each $(q,h)\in\mathcal{G}$};
+
+% ---------------------------------------------------------------- 5 selection
+\node[step=18.1cm, fill=csel, below=6mm of pairs] (sel) {\T{5\quad Selection (validation data only; one-standard-error rule)}
+  $\displaystyle (\hat q,\hat h)=\operatorname*{arg\,max}_{\mathcal{G}}J,
+  \qquad \mathcal{A}_J=\bigl\{(q,h)\in\mathcal{G}\colon\ J(q,h)\ge J(\hat q,\hat h)-\mathrm{SE}(\hat q,\hat h)\bigr\}$\\[3pt]
+  $(q^*_J,h^*_J)$ = the pair in $\mathcal{A}_J$ with the smallest $q$ (ties: largest $J$)\\[2pt]
+  if it or $(\hat q,\hat h)$ lies on the edge of $\mathcal{G}$: extend $\mathcal{G}$ and repeat steps 1--5};
+
+% ---------------------------------------------------------------- 6 test
+\node[step=18.1cm, fill=ctest, below=of sel] (test) {\T{6\quad Test once (identical to Workflow A)}
+  refit $(q^*_J,h^*_J)$ on each $T_s$; run the same rotation detector on the same test forms from $E_s$\\[2pt]
+  report the median angle error and the pixel 5-NN accuracy after correction, next to Workflow A's $(q^*,h^*)$};
+
+% ---------------------------------------------------------------- arrows
+\draw[arr] (grid.south) -- (pairs.north);
+\draw[arr] (fit) -- (emb);
+\draw[arr] (emb) -- (nx);
+\draw[arr] (splits.south) -- (crit);
+\draw[arr] (pairs.south) -- (sel);
+\draw[arr] (sel) -- (test);
+\draw[arr, black!50] ($(pairs.south east)+(4mm,8mm)$) -- ($(pairs.north east)+(4mm,-8mm)$)
+  node[pos=0.5, rotate=90, below=1pt, font=\itshape\footnotesize, text=black!60] {next pair $(q,h)$};
+
+\end{tikzpicture}}
+\pdfpagewidth=\dimexpr\wd\pic+12pt\relax
+\pdfpageheight=\dimexpr\ht\pic+\dp\pic+12pt\relax
+\shipout\hbox{\kern6pt\vbox{\kern6pt\hbox{\usebox\pic}\kern6pt}}
+\end{document}

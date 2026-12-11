@@ -1,0 +1,6 @@
+method,selected_config,selected_q,selected_C,best_config,best_q,best_C,n_within_tol,sigma0.0,sigma0.2,sigma0.4,sigma0.6
+pca,none,50,2.72,none,100,2.39,2,2.77,2.65,2.67,2.79
+kpca,kernelrbf_sigma_factor3,50,2.68,kernelrbf_sigma_factor10,100,2.38,10,2.74,2.55,2.62,2.82
+le,n_neighbors12_weightingbinary,3,5.72,n_neighbors20_weightinggaussian,5,5.23,9,5.62,5.8,5.68,5.77
+umap,n_neighbors200,5,5.48,n_neighbors100,20,5.2,4,5.6,4.77,5.34,6.22
+ae,acttanh_hidden512-256_q64_wd0,64,7.81,acttanh_hidden512-256_q64_wd0,64,7.81,1,2.61,4.56,9.38,14.72

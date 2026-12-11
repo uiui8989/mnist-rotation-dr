@@ -1,0 +1,6 @@
+method,selected_config,selected_q,selected_J,selected_SE,best_config,best_q,best_J,best_SE,threshold,n_within,edge_flags
+pca,none,100,0.9422,0.0003,none,100,0.9422,0.0003,0.9419,1,selected q=100 on q edge; best q=100 on q edge
+kpca,kernelrbf_sigma_factor10,100,0.9417,0.0003,kernelrbf_sigma_factor10,100,0.9417,0.0003,0.9414,1,selected q=100 on q edge; best q=100 on q edge
+le,n_neighbors80_weightinggaussian,20,0.4014,0.0019,n_neighbors80_weightinggaussian,20,0.4014,0.0019,0.3995,1,selected q=20 on q edge; best q=20 on q edge
+ae,actrelu_hidden512-256_q64_wd0,64,0.67,0.0024,actrelu_hidden512-256_q64_wd0,64,0.67,0.0024,0.6675,1,
+umap,n_neighbors100,10,0.3641,0.0015,n_neighbors100,20,0.3649,0.001,0.3639,2,best q=20 on q edge

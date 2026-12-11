@@ -1,0 +1,103 @@
+% Joint tuning of (q, h) on the validation angle error C(q, h).
+% Build (from results/rq4_presentation/): pdflatex tuning_workflow_full.tex
+% Plain article class + TikZ only (no standalone/preview needed); the page is cropped to the picture.
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,fit,arrows.meta,calc,backgrounds}
+\pgfdeclarelayer{back0}\pgfsetlayers{back0,background,main}
+
+\definecolor{cgrid}{HTML}{E3ECF7}
+\definecolor{cfit}{HTML}{FDF1D6}
+\definecolor{cval}{HTML}{E2F0E3}
+\definecolor{csel}{HTML}{FBF6C8}
+\definecolor{ctest}{HTML}{ECECEC}
+
+\tikzset{
+  step/.style={draw=black!75, rounded corners=3pt, line width=0.6pt, align=center,
+               inner xsep=8pt, inner ysep=5pt, minimum width=#1},
+  step/.default=16.7cm,
+  arr/.style={-{Stealth[length=2.4mm]}, line width=0.7pt, black!75},
+  loop/.style={draw=black!55, dashed, rounded corners=5pt, line width=0.6pt},
+  lbl/.style={font=\itshape\footnotesize, text=black!70, anchor=north west, inner sep=2pt},
+}
+\newcommand{\T}[1]{{\bfseries #1}\\[3pt]}
+
+\newsavebox\pic
+\begin{document}
+\pdfhorigin=0pt \pdfvorigin=0pt
+\savebox\pic{\begin{tikzpicture}[node distance=4mm]
+
+% ---------------------------------------------------------------- 0 grid
+\node[step=18.1cm, fill=cgrid] (grid) {\T{0\quad Search grid (one per method)}
+  $\mathcal{G}=\{(q,h)\}$,\qquad $q$: embedding dimension,\qquad $h$: method hyperparameters\\[2pt]
+  e.g.\ Laplacian eigenmaps: $q\in\{2,3,5,10,20\}$,\quad $h=(k_{\mathrm{LE}},\,\text{weighting})$,\quad
+  $k_{\mathrm{LE}}\in\{12,20,40,80\}$};
+
+% ---------------------------------------------------------------- 1 fit
+\node[step, fill=cfit, below=16mm of grid] (fit) {\T{1\quad Fit on the training block}
+  $T_s$: 2{,}000 clean, upright digits
+  \;$\longrightarrow$\; $f^{(s)}_{q,h}\colon\mathbb{R}^{784}\to\mathbb{R}^{q}$,
+  \qquad reference cloud $Y_s=f^{(s)}_{q,h}(T_s)\subset\mathbb{R}^{q}$};
+
+% ---------------------------------------------------------------- 2 forms
+\node[step, fill=cval, below=of fit] (forms) {\T{2\quad Validation forms (identical for every candidate)}
+  $V_s$ (2{,}000 digits) $\to$ forms $b=1,\dots,100$ of $m=20$ digits\\[2pt]
+  all digits of form $b$ rotated by one angle $\varphi^{(s)}_b\sim\mathcal{U}[-30^\circ,30^\circ]$\\[2pt]
+  noisy scans $\tilde x_i=\operatorname{clip}_{[0,1]}\bigl(R_{\varphi_b}x_i+\sigma Z_i\bigr)$,
+  \quad $Z_i\sim\mathcal{N}(0,I_{784})$,
+  \quad $\sigma\in\{0,\,0.2,\,0.4,\,0.6\}$};
+
+% ---------------------------------------------------------------- 3 detector
+\node[step, fill=cval, below=of forms] (det) {\T{3\quad Angle estimate and error for each $(s,\sigma)$}
+  $\displaystyle \hat\varphi^{(s,\sigma)}_b(q,h)=\operatorname*{arg\,max}_{\psi\in\Psi}\,
+    \sum_{i\in b}-\log r_5\bigl(f^{(s)}_{q,h}(R_{-\psi}\tilde x_i);\,Y_s\bigr),
+    \qquad \Psi=\{-40^\circ,-38^\circ,\dots,40^\circ\}$\\[4pt]
+  $\displaystyle e_{s,\sigma}(q,h)=\operatorname*{median}_{b=1,\dots,100}\,
+    \bigl|\hat\varphi^{(s,\sigma)}_b(q,h)-\varphi^{(s)}_b\bigr|$,
+  \qquad $r_5(y;Y_s)$: distance from $y$ to its 5th nearest point of $Y_s$};
+
+\begin{scope}[on background layer]
+  \node[loop, fill=black!4, fit=(fit)(forms)(det), inner xsep=7pt, inner ysep=6pt,
+        yshift=5pt] (splits) {};
+\end{scope}
+\node[lbl, xshift=3pt, yshift=-1pt] at (splits.north west)
+  {for each split $s=0,\dots,4$ \ (disjoint $T_s$, $V_s$, $E_s$ of 2{,}000 digits each)};
+
+% ---------------------------------------------------------------- 4 criterion
+\node[step, fill=cval, below=6mm of splits] (crit) {\T{4\quad Validation criterion}
+  $\displaystyle C(q,h)=\frac{1}{5\cdot 4}\sum_{s=0}^{4}\;\sum_{\sigma\in\{0,\,0.2,\,0.4,\,0.6\}} e_{s,\sigma}(q,h)$
+  \qquad (degrees; lower is better)};
+
+\begin{pgfonlayer}{back0}
+  \node[loop, fill=black!1.5, fit=(splits)(crit), inner xsep=8pt, inner ysep=7pt, yshift=5pt] (pairs) {};
+\end{pgfonlayer}
+\node[lbl, xshift=3pt, yshift=-1pt] at (pairs.north west) {for each $(q,h)\in\mathcal{G}$};
+
+% ---------------------------------------------------------------- 5 selection
+\node[step=18.1cm, fill=csel, below=6mm of pairs] (sel) {\T{5\quad Selection (validation data only)}
+  $\displaystyle \mathcal{A}=\Bigl\{(q,h)\in\mathcal{G}\colon\ C(q,h)\le\min_{(q',h')\in\mathcal{G}}C(q',h')+0.5^\circ\Bigr\},
+  \qquad (q^*,h^*)=\text{the pair in }\mathcal{A}\text{ with the smallest }q\ \text{(ties: smallest }C)$\\[3pt]
+  if $(q^*,h^*)$ or $\operatorname*{arg\,min}_{\mathcal{G}}C$ lies on the edge of $\mathcal{G}$:
+  extend $\mathcal{G}$ in that direction and repeat steps 1--5};
+
+% ---------------------------------------------------------------- 6 test
+\node[step=18.1cm, fill=ctest, below=of sel] (test) {\T{6\quad Test once}
+  refit $(q^*,h^*)$ on each $T_s$ and apply steps 2--3 to new forms built from the test block $E_s$\\[2pt]
+  report the median angle error and the pixel 5-NN accuracy after correction};
+
+% ---------------------------------------------------------------- arrows
+\draw[arr] (grid.south) -- (pairs.north);
+\draw[arr] (fit) -- (forms);
+\draw[arr] (forms) -- (det);
+\draw[arr] (splits.south) -- (crit);
+\draw[arr] (pairs.south) -- (sel);
+\draw[arr] (sel) -- (test);
+\draw[arr, black!50] ($(pairs.south east)+(4mm,8mm)$) -- ($(pairs.north east)+(4mm,-8mm)$)
+  node[pos=0.5, rotate=90, below=1pt, font=\itshape\footnotesize, text=black!60] {next pair $(q,h)$};
+
+\end{tikzpicture}}
+\pdfpagewidth=\dimexpr\wd\pic+12pt\relax
+\pdfpageheight=\dimexpr\ht\pic+\dp\pic+12pt\relax
+\shipout\hbox{\kern6pt\vbox{\kern6pt\hbox{\usebox\pic}\kern6pt}}
+\end{document}
